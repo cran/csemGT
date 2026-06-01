@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Introduction to csemGT</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to csemGT</h1>
+
+
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p><code>csemGT</code> estimates <em>conditional</em> standard errors of
+measurement (CSEMs) under Generalizability Theory for the univariate
+single-facet design in which persons are crossed with items (a
+<code>p $\times$ i</code> design). Whereas a single overall SEM
+summarises measurement precision for a whole test, a conditional SEM
+describes how precision varies <em>along the score scale</em>, so that
+examinees at different observed-score levels can be assigned different
+error bands.</p>
+<p>The package implements the absolute-error estimator and the three
+relative-error estimators (<code>full</code>, <code>large_a</code>,
+<code>uncorrelated</code>) developed by Brennan (1998), together with
+optional polynomial smoothing of the conditional error variances across
+the score scale and analytical or bootstrap standard errors for the
+per-person estimates. <code>csemGT</code> is the R companion to the
+Stata <code>gtcsem</code> command and reproduces its numerical
+results.</p>
+<p>This vignette walks through a minimal analysis. For the full argument
+list see <code>?csem_gt</code>; for replications of published examples
+see the <em>Examples</em> vignette.</p>
+</div>
+<div id="installation" class="section level2">
+<h2>Installation</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># install.packages(&quot;remotes&quot;)</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;rgempp/csemGT&quot;</span>)</span></code></pre></div>
+<p>The <code>mirt</code> package is an optional dependency used only by
+some of the worked examples in the <em>Examples</em> vignette; it is not
+required for the core functionality shown here.</p>
+</div>
+<div id="a-minimal-example" class="section level2">
+<h2>A minimal example</h2>
+<p>The package ships with <code>iowa_like</code>, a simulated
+<code>3000 $\times$ 40</code> matrix of dichotomously scored item
+responses. It is <strong>not</strong> real test data: it was generated
+from a Rasch model whose parameters were calibrated so that its
+ANOVA-based mean error variances match the values Brennan (1998, p. 314)
+reports for the ITED Vocabulary Test example. See
+<code>?iowa_like</code> for the full provenance.</p>
+<p>To keep the vignette fast we draw a reproducible subsample of 600
+persons; the analysis is otherwise identical on the full matrix.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(csemGT)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">data</span>(iowa_like)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1998</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>iowa_sub <span class="ot">&lt;-</span> iowa_like[<span class="fu">sample</span>(<span class="fu">nrow</span>(iowa_like), <span class="dv">600</span>), ]</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">csem_gt</span>(iowa_sub, <span class="at">error_type =</span> <span class="st">&quot;relative&quot;</span>, <span class="at">method =</span> <span class="st">&quot;full&quot;</span>)</span></code></pre></div>
+<p><code>error_type = &quot;relative&quot;</code> requests the relative (<span class="math inline">\(\delta\)</span>-type) conditional error variance,
+and <code>method = &quot;full&quot;</code> selects Brennan’s finite-sample
+estimator (Equations 35–36), which is the default. No bootstrap is
+requested, so standard errors are the closed-form analytical
+approximation.</p>
+</div>
+<div id="inspecting-the-fit-print" class="section level2">
+<h2>Inspecting the fit: <code>print()</code></h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>fit</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------------------------------</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; Conditional SEMs in Generalizability Theory</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------------------------------</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; Design          :  univariate single-facet (p x i, crossed)</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; Persons (n_p)   :  600</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; G-study items   :  40</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; D-study items   :  40</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; Method          :  full</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; SE method       :  analytical</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; Smoothing       :  quadratic on observed score</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; ANOVA table</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------------------------------</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt;   Effect    df              SS              MS         sigma^2</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------------------------------</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt;   p          599      958.459833        1.600100      0.035236</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt;   i           39      359.446500        9.216577      0.015043</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt;   pi       23361     4453.553500        0.190641      0.190641</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; D-study error variances and SEMs (n_i&#39; = 40)</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------------------------------</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt;   sigma^2(Delta) =   0.005142      sigma(Delta) = 0.071708  (absolute)</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt;   sigma^2(delta) =   0.004766      sigma(delta) = 0.069036  (relative)</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; Reliability-like coefficients</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------------------------------</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt;   Generalizability coef.    E rho^2     =   0.8809</span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt;   Dependability coef.       Phi         =   0.8727</span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt; Quadratic smoothing fits  (y = b0 + b1*score + b2*score^2)</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt; --------------------------------------------------------------------------</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt;   Quantity              b0         b1         b2        R^2       RMSE</span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt; --------------------------------------------------------------------------</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt;   rel_ev_full           0.00036    0.02189   -0.02185     0.8843    0.00041</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a><span class="co">#&gt; Mean variance of estimator across persons</span></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------------------------------</span></span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a><span class="co">#&gt;   Quantity              Analytical</span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt; ----------------------------------</span></span>
+<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a><span class="co">#&gt;   rel_ev_full         6.927086e-05</span></span></code></pre></div>
+<p>The printed report is organised in blocks. The header records the
+design and the estimation choices. The ANOVA table gives the person,
+item, and residual mean squares and the corresponding variance
+components. The D-study block reports the overall absolute and relative
+error variances and SEMs: here <span class="math inline">\(\hat{\sigma}^2(\Delta) \approx .0051\)</span> and
+<span class="math inline">\(\hat{\sigma}^2(\delta) \approx
+.0048\)</span>, closely reproducing the values Brennan (1998) reports
+for the ITED Vocabulary Test and confirming that the 600-person
+subsample preserves the calibrated properties of the full dataset. The
+reliability-like coefficients (generalizability coefficient <span class="math inline">\(E\rho^2\)</span> and dependability coefficient
+<span class="math inline">\(\Phi\)</span>) and the quadratic smoothing
+fit close the report.</p>
+</div>
+<div id="per-score-view-summary" class="section level2">
+<h2>Per-score view: <code>summary()</code></h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">summary</span>(fit)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------------------------------</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; Summary of Conditional SEMs in Generalizability Theory</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------------------------------</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; Paradigm     :  gt</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; Methods      :  full</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; Error types  :  relative</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; Persons      :  600</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; Items        :  40</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; Global statistics</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------------------------------</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt;   Relative SEM   sigma(delta) = 0.069036     E rho^2 =   0.8809</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt;   Absolute SEM   sigma(Delta) = 0.071708     Phi     =   0.8727</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; CSEM by observed score</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; ----------------------------------------------------------------</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt;  observed_score group_size cum_freq percentile rel_full</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt;           0.025          1   0.0017        0.2  0.03149</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt;           0.050          1   0.0033        0.3  0.03583</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt;           0.075          3   0.0083        0.8  0.04154</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt;           0.100          1   0.0100        1.0  0.05019</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt;           0.125          3   0.0150        1.5  0.05413</span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt;           0.150          5   0.0233        2.3  0.05393</span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt;           0.175          6   0.0333        3.3  0.06083</span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt;           0.200          7   0.0450        4.5  0.06183</span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt;           0.250          9   0.0600        6.0  0.06624</span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt;           0.275         11   0.0783        7.8  0.06930</span></span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt;           0.300         10   0.0950        9.5  0.06864</span></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt;           0.325         14   0.1183       11.8  0.07128</span></span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="co">#&gt;           0.350         12   0.1383       13.8  0.07367</span></span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a><span class="co">#&gt;           0.375         17   0.1667       16.7  0.07514</span></span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a><span class="co">#&gt;           0.400         19   0.1983       19.8  0.07507</span></span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a><span class="co">#&gt;           0.425         18   0.2283       22.8  0.07627</span></span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a><span class="co">#&gt;           0.450         14   0.2517       25.2  0.07443</span></span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="co">#&gt;           0.475         19   0.2833       28.3  0.07709</span></span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a><span class="co">#&gt;           0.500         21   0.3183       31.8  0.07655</span></span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a><span class="co">#&gt;           0.525         25   0.3600       36.0  0.07675</span></span>
+<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a><span class="co">#&gt;           0.550         30   0.4100       41.0  0.07612</span></span>
+<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a><span class="co">#&gt;           0.575         27   0.4550       45.5  0.07559</span></span>
+<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a><span class="co">#&gt;           0.600         21   0.4900       49.0  0.07443</span></span>
+<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a><span class="co">#&gt;           0.625         20   0.5233       52.3  0.07267</span></span>
+<span id="cb4-41"><a href="#cb4-41" tabindex="-1"></a><span class="co">#&gt;           0.650         24   0.5633       56.3  0.07383</span></span>
+<span id="cb4-42"><a href="#cb4-42" tabindex="-1"></a><span class="co">#&gt;           0.675         32   0.6167       61.7  0.07136</span></span>
+<span id="cb4-43"><a href="#cb4-43" tabindex="-1"></a><span class="co">#&gt;           0.700         37   0.6783       67.8  0.07019</span></span>
+<span id="cb4-44"><a href="#cb4-44" tabindex="-1"></a><span class="co">#&gt;           0.725         31   0.7300       73.0  0.06916</span></span>
+<span id="cb4-45"><a href="#cb4-45" tabindex="-1"></a><span class="co">#&gt;           0.750         27   0.7750       77.5  0.06728</span></span>
+<span id="cb4-46"><a href="#cb4-46" tabindex="-1"></a><span class="co">#&gt;           0.775         21   0.8100       81.0  0.06498</span></span>
+<span id="cb4-47"><a href="#cb4-47" tabindex="-1"></a><span class="co">#&gt;           0.800         21   0.8450       84.5  0.06222</span></span>
+<span id="cb4-48"><a href="#cb4-48" tabindex="-1"></a><span class="co">#&gt;           0.825         24   0.8850       88.5  0.05991</span></span>
+<span id="cb4-49"><a href="#cb4-49" tabindex="-1"></a><span class="co">#&gt;           0.850         25   0.9267       92.7  0.05581</span></span>
+<span id="cb4-50"><a href="#cb4-50" tabindex="-1"></a><span class="co">#&gt;           0.875         15   0.9517       95.2  0.05198</span></span>
+<span id="cb4-51"><a href="#cb4-51" tabindex="-1"></a><span class="co">#&gt;           0.900         14   0.9750       97.5  0.04919</span></span>
+<span id="cb4-52"><a href="#cb4-52" tabindex="-1"></a><span class="co">#&gt;           0.925          7   0.9867       98.7  0.04368</span></span>
+<span id="cb4-53"><a href="#cb4-53" tabindex="-1"></a><span class="co">#&gt;           0.950          5   0.9950       99.5  0.03813</span></span>
+<span id="cb4-54"><a href="#cb4-54" tabindex="-1"></a><span class="co">#&gt;           0.975          2   0.9983       99.8  0.03257</span></span>
+<span id="cb4-55"><a href="#cb4-55" tabindex="-1"></a><span class="co">#&gt;           1.000          1   1.0000      100.0  0.01939</span></span></code></pre></div>
+<p><code>summary()</code> adds the conditional SEM tabulated by observed
+score, together with each score group’s size, cumulative frequency, and
+percentile. Reading down the <code>rel_full</code> column shows the
+characteristic concave pattern: the relative CSEM is small at the
+extremes of the score scale, rises to a maximum near the middle, and
+declines again — the same shape Brennan (1998, Figure 1d) obtained for
+the fitted relative SEM of a dichotomously scored test.</p>
+</div>
+<div id="visualising-plot" class="section level2">
+<h2>Visualising: <code>plot()</code></h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">plot</span>(fit)</span></code></pre></div>
+<p><img role="img" aria-label src="data:image/png;base64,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" alt width="100%" style="display: block; margin: auto;" /></p>
+<p>The default plot shows the per-person relative conditional SEM
+against observed score, overlaid with the fitted quadratic smooth.
+Additional layouts — comparing estimators in a single panel,
+side-by-side panels, and analytical or bootstrap confidence bands — are
+documented in <code>?plot.csem</code> and demonstrated in the
+<em>Examples</em> vignette.</p>
+</div>
+<div id="the-fitted-object" class="section level2">
+<h2>The fitted object</h2>
+<p><code>csem_gt()</code> returns an object of class
+<code>&quot;csem&quot;</code>. Its main components are the per-person estimates
+(<code>$estimates</code>), the by-score table (<code>$by_score</code>),
+the G-study variance components (<code>$variance_components</code>), the
+smoothing fits (<code>$smooth_fits</code>), and the smoother sample
+diagnostics (<code>$diagnostics</code>). Convenience accessors are
+provided:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">str</span>(fit, <span class="at">max.level =</span> <span class="dv">1</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; List of 15</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt;  $ estimates          :&#39;data.frame&#39;: 600 obs. of  13 variables:</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;  $ by_score           :&#39;data.frame&#39;: 39 obs. of  10 variables:</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;  $ call               : language csem_gt(data = iowa_sub, method = &quot;full&quot;, error_type = &quot;relative&quot;)</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;  $ paradigm           : chr &quot;gt&quot;</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt;  $ methods            : chr &quot;full&quot;</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt;  $ error_types        : chr &quot;relative&quot;</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt;  $ arguments          :List of 17</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt;  $ variance_components:List of 6</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt;  $ smooth_fits        :List of 1</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt;  $ diagnostics        :List of 3</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt;  $ bootstrap          : NULL</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt;  $ scale_transform    : NULL</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt;  $ n_persons          : int 600</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt;  $ n_items            : int 40</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt;  $ version            :Classes &#39;package_version&#39;, &#39;numeric_version&#39;  hidden list of 1</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt;  - attr(*, &quot;class&quot;)= chr [1:2] &quot;csem&quot; &quot;list&quot;</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co"># variance components</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="fu">coef</span>(fit)</span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; $anova_table</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt;        source    df        SS        MS</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="co">#&gt; 1      person   599  958.4598 1.6000999</span></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co">#&gt; 2        item    39  359.4465 9.2165769</span></span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a><span class="co">#&gt; 3 person:item 23361 4453.5535 0.1906405</span></span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a><span class="co">#&gt; $person</span></span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a><span class="co">#&gt; [1] 0.03523648</span></span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="co">#&gt; $item</span></span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a><span class="co">#&gt; [1] 0.01504323</span></span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a><span class="co">#&gt; $residual</span></span>
+<span id="cb6-35"><a href="#cb6-35" tabindex="-1"></a><span class="co">#&gt; [1] 0.1906405</span></span>
+<span id="cb6-36"><a href="#cb6-36" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-37"><a href="#cb6-37" tabindex="-1"></a><span class="co">#&gt; $population_quantities</span></span>
+<span id="cb6-38"><a href="#cb6-38" tabindex="-1"></a><span class="co">#&gt; $population_quantities$absolute_error_var</span></span>
+<span id="cb6-39"><a href="#cb6-39" tabindex="-1"></a><span class="co">#&gt; [1] 0.005142094</span></span>
+<span id="cb6-40"><a href="#cb6-40" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-41"><a href="#cb6-41" tabindex="-1"></a><span class="co">#&gt; $population_quantities$absolute_sem</span></span>
+<span id="cb6-42"><a href="#cb6-42" tabindex="-1"></a><span class="co">#&gt; [1] 0.0717084</span></span>
+<span id="cb6-43"><a href="#cb6-43" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-44"><a href="#cb6-44" tabindex="-1"></a><span class="co">#&gt; $population_quantities$relative_error_var</span></span>
+<span id="cb6-45"><a href="#cb6-45" tabindex="-1"></a><span class="co">#&gt; [1] 0.004766013</span></span>
+<span id="cb6-46"><a href="#cb6-46" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-47"><a href="#cb6-47" tabindex="-1"></a><span class="co">#&gt; $population_quantities$relative_sem</span></span>
+<span id="cb6-48"><a href="#cb6-48" tabindex="-1"></a><span class="co">#&gt; [1] 0.06903632</span></span>
+<span id="cb6-49"><a href="#cb6-49" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-50"><a href="#cb6-50" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-51"><a href="#cb6-51" tabindex="-1"></a><span class="co">#&gt; $reliability_coefficients</span></span>
+<span id="cb6-52"><a href="#cb6-52" tabindex="-1"></a><span class="co">#&gt; $reliability_coefficients$erho2</span></span>
+<span id="cb6-53"><a href="#cb6-53" tabindex="-1"></a><span class="co">#&gt; [1] 0.8808571</span></span>
+<span id="cb6-54"><a href="#cb6-54" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-55"><a href="#cb6-55" tabindex="-1"></a><span class="co">#&gt; $reliability_coefficients$phi</span></span>
+<span id="cb6-56"><a href="#cb6-56" tabindex="-1"></a><span class="co">#&gt; [1] 0.8726529</span></span>
+<span id="cb6-57"><a href="#cb6-57" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-58"><a href="#cb6-58" tabindex="-1"></a><span class="co">#&gt; $reliability_coefficients$phi_lambda</span></span>
+<span id="cb6-59"><a href="#cb6-59" tabindex="-1"></a><span class="co">#&gt; [1] NA</span></span>
+<span id="cb6-60"><a href="#cb6-60" tabindex="-1"></a></span>
+<span id="cb6-61"><a href="#cb6-61" tabindex="-1"></a><span class="co"># by-score table as a data frame</span></span>
+<span id="cb6-62"><a href="#cb6-62" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">by_score</span>(fit))</span>
+<span id="cb6-63"><a href="#cb6-63" tabindex="-1"></a><span class="co">#&gt;   observed_score group_size     cov_xim csem_var.relative_full</span></span>
+<span id="cb6-64"><a href="#cb6-64" tabindex="-1"></a><span class="co">#&gt; 1          0.025          1 0.000232906           0.0009915028</span></span>
+<span id="cb6-65"><a href="#cb6-65" tabindex="-1"></a><span class="co">#&gt; 2          0.050          1 0.006277778           0.0012836831</span></span>
+<span id="cb6-66"><a href="#cb6-66" tabindex="-1"></a><span class="co">#&gt; 3          0.075          3 0.008618946           0.0017291995</span></span>
+<span id="cb6-67"><a href="#cb6-67" tabindex="-1"></a><span class="co">#&gt; 4          0.100          1 0.003452991           0.0025185403</span></span>
+<span id="cb6-68"><a href="#cb6-68" tabindex="-1"></a><span class="co">#&gt; 5          0.125          3 0.005138889           0.0029325584</span></span>
+<span id="cb6-69"><a href="#cb6-69" tabindex="-1"></a><span class="co">#&gt; 6          0.150          5 0.014850427           0.0029124661</span></span>
+<span id="cb6-70"><a href="#cb6-70" tabindex="-1"></a><span class="co">#&gt;   csem.relative_full csem_var.analytic.relative_full se.analytic.relative_full</span></span>
+<span id="cb6-71"><a href="#cb6-71" tabindex="-1"></a><span class="co">#&gt; 1         0.03148814                    0.0002956770                0.01719526</span></span>
+<span id="cb6-72"><a href="#cb6-72" tabindex="-1"></a><span class="co">#&gt; 2         0.03582852                    0.0002283776                0.01511217</span></span>
+<span id="cb6-73"><a href="#cb6-73" tabindex="-1"></a><span class="co">#&gt; 3         0.04153760                    0.0001710728                0.01306453</span></span>
+<span id="cb6-74"><a href="#cb6-74" tabindex="-1"></a><span class="co">#&gt; 4         0.05018506                    0.0001164025                0.01078900</span></span>
+<span id="cb6-75"><a href="#cb6-75" tabindex="-1"></a><span class="co">#&gt; 5         0.05413089                    0.0001003035                0.01001091</span></span>
+<span id="cb6-76"><a href="#cb6-76" tabindex="-1"></a><span class="co">#&gt; 6         0.05392755                    0.0001012605                0.01005525</span></span>
+<span id="cb6-77"><a href="#cb6-77" tabindex="-1"></a><span class="co">#&gt;   ci_low.analytic.relative_full ci_up.analytic.relative_full</span></span>
+<span id="cb6-78"><a href="#cb6-78" tabindex="-1"></a><span class="co">#&gt; 1                   0.000000000                   0.06519023</span></span>
+<span id="cb6-79"><a href="#cb6-79" tabindex="-1"></a><span class="co">#&gt; 2                   0.006209218                   0.06544783</span></span>
+<span id="cb6-80"><a href="#cb6-80" tabindex="-1"></a><span class="co">#&gt; 3                   0.015931588                   0.06714361</span></span>
+<span id="cb6-81"><a href="#cb6-81" tabindex="-1"></a><span class="co">#&gt; 4                   0.029039007                   0.07133111</span></span>
+<span id="cb6-82"><a href="#cb6-82" tabindex="-1"></a><span class="co">#&gt; 5                   0.034509874                   0.07375191</span></span>
+<span id="cb6-83"><a href="#cb6-83" tabindex="-1"></a><span class="co">#&gt; 6                   0.034219631                   0.07363548</span></span>
+<span id="cb6-84"><a href="#cb6-84" tabindex="-1"></a><span class="co">#&gt;   smoothed_csem.relative_full</span></span>
+<span id="cb6-85"><a href="#cb6-85" tabindex="-1"></a><span class="co">#&gt; 1                  0.02994060</span></span>
+<span id="cb6-86"><a href="#cb6-86" tabindex="-1"></a><span class="co">#&gt; 2                  0.03745157</span></span>
+<span id="cb6-87"><a href="#cb6-87" tabindex="-1"></a><span class="co">#&gt; 3                  0.04337611</span></span>
+<span id="cb6-88"><a href="#cb6-88" tabindex="-1"></a><span class="co">#&gt; 4                  0.04830156</span></span>
+<span id="cb6-89"><a href="#cb6-89" tabindex="-1"></a><span class="co">#&gt; 5                  0.05250982</span></span>
+<span id="cb6-90"><a href="#cb6-90" tabindex="-1"></a><span class="co">#&gt; 6                  0.05616233</span></span></code></pre></div>
+</div>
+<div id="next-steps" class="section level2">
+<h2>Next steps</h2>
+<ul>
+<li><code>?csem_gt</code> documents every argument, including bootstrap
+options, polynomial smoothing, extreme-score handling, and the
+<code>n_items_D</code> D-study generalisation.</li>
+<li>The <em>Examples</em> vignette replicates published analyses,
+including a multi-panel comparison of the relative-error
+estimators.</li>
+<li>The Stata <code>gtcsem</code> command produces the same estimates
+for users working in that environment.</li>
+</ul>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Brennan, R. L. (1998). Raw-score conditional standard errors of
+measurement in generalizability theory. <em>Applied Psychological
+Measurement, 22</em>(4), 307–331.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
